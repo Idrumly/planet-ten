@@ -4,6 +4,40 @@ The existing Planet Ten Pages site and its other classroom games must remain ava
 The current spelling adventure is a separate Sites/Cloudflare app, not the older public
 flower-garden demo in this repository. Copying the old demo is not a Chapter 1 migration.
 
+## Release scope
+
+Publish the student adventure and teacher progress/assignment dashboard. Keep all
+character studios, scene previews, model/rig tools, voice generation, casting and
+other creation pages in the private development workspace. Chapter 2 is developed
+there until ready for a later release. Teacher links to creation tools may point to
+that private workspace; their server implementation is not part of Pages.
+
+Use the finished movies in the Spelling Bee Drive folder for opening titles,
+prologue, Chapter 1 challenge and finale. Do not ship their real-time 3D scene
+builders or cutscene-only models. Keep models shared with gameplay. The prologue
+already includes subtitles, so do not add a second subtitle layer.
+
+## Export checkpoint
+
+The protected export copied 221 approved recorded words, 10 finalized dialogue
+scenes and 1,284 unique media URLs (144,353,410 bytes). Its report found no missing
+referenced clips. This does not validate word coverage, every required clue kind,
+or production game behavior. Full word-level/assignment data is still required.
+The complete export stays outside the public repository. Release only the spoken
+scenes needed for gameplay; movie dialogue is already embedded in the movies.
+
+Four Drive movie originals total 344,949,887 bytes. Keep them intact and prepare
+smaller MP4 copies with `tools/prepare-cutscene-movies.mjs`. This preserves speech,
+uses 720p/30 fps, H.264/AAC and fast-start playback, and rejects output files over
+100 MiB. Verify the resulting movies before publishing them.
+
+Prepared release movies total 128,574,760 bytes (originals: 344,949,887 bytes).
+The student media candidate contains 7 gameplay dialogue scenes, 1,174 audio
+files and 4 movies, totaling 263,704,148 media bytes. It is staged separately,
+not deployed as a playable game. Model/texture/runtime dependencies are additional.
+All 1,284 exported media files passed SHA-256 integrity checks. The temporary
+export route was replaced with a closed handler and verified to return HTTP 403.
+
 ## Available now
 
 `save-check/` tests an anonymous browser POST from Pages to the deployed Google pilot.
