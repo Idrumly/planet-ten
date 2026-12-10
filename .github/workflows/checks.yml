@@ -25,4 +25,4 @@ jobs:
       - run: node --test lock-gag-model.test.js
       - run: node --test worm-cartoons.test.js
       - run: node --test flower-study.test.mjs
-      - run: node --test google-backend/*.test.mjs save-check/*.test.mjs release/cache.test.mjs
+      - run: node --test google-backend/*.test.mjs save-check/*.test.mjs release/*.test.mjs

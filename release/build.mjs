@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';import path from 'node:path';
 const [source,media,out]=process.argv.slice(2);if(!out)throw Error('source, media and output required');
 const base='/planet-ten/spelling/',seen=new Set(),queue=['play.html','adventure.html','tutorial-opening.html','flower-garden.html','spelling-hall.html','hall-shell.html'];
 await fs.mkdir(out,{recursive:true});
-while(queue.length){const file=queue.shift();if(seen.has(file)||file.includes('..')||/^(https?:)/.test(file))continue;seen.add(file);let text;try{text=await fs.readFile(path.join(source,file),'utf8');}catch{throw Error('Missing runtime dependency '+file);}
+while(queue.length){const file=queue.shift();if(seen.has(file)||file.includes('..')||/^(https?:)/.test(file))continue;seen.add(file);let text;try{text=await fs.readFile(file==='garden-preload.mjs'?'release/garden-preload.mjs':path.join(source,file),'utf8');}catch{throw Error('Missing runtime dependency '+file);}
  if(file==='tutorial-rune-art.mjs')text=text.replace('/planet-ten/spelling/g)', '/g)');
  if(file==='adventure.mjs')text=await fs.readFile('release/adventure.mjs','utf8');
  if(file==='play.html')text=text.replace('maxlength="60"','maxlength="200"').replace('<a href="/planet-ten/spelling/teacher">Teacher dashboard</a>','');
