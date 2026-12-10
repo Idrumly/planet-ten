@@ -13,3 +13,9 @@ Build `Code.gs` with `build.mjs`, supplying an esbuild library path, the origina
 Run `node --test google-backend/game-service.test.mjs google-backend/client.test.mjs save-check/google-save.test.mjs`.
 
 The `/game-check/` page exercises the real game-shaped API from GitHub Pages without bundling a code. It moves only the pretend bee's saved position and never grants a reward. It is a connection preview, not the playable release. Runtime adapters, student links, teacher controls, and the student-only game build still need integration and end-to-end playtesting.
+
+## Student beta integration
+
+The `/spelling/play.html` build now connects to this service through `release/bridge.mjs`. `Bees` columns D and E hold the access-code SHA-256 hash and game settings JSON. Raw codes stay outside the repository and workbook. Beta Bee 01 is provisioned at Grade Level, class grade 5, starting grade 4, with automatic adjustment enabled. Teacher provisioning controls remain future work.
+
+Version 5 uses a cached word catalog, lock-free reads for existing sessions, and a short write-lock wait with client jittered retries. The class total is cached for 30 seconds. See `release/README.md` for caching, save timing and validation limits. The earlier connection-only status above describes version 4.

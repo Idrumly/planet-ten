@@ -16,7 +16,7 @@ export function createGameService({words,now=Date.now,uuid,random=Math.random}){
  const bank=new Map(words.map(w=>[w.word,w])),keys=words.map(w=>key(w.word));
  function milestones(s){const n=new Set(s.attempts.filter(a=>a.status==='perfect').flatMap(a=>a.words.map(w=>w.word))).size;return {completedWords:n,hallUnlocked:n>=30,storeUnlocked:n>=50,challengeUnlocked:n>=80};}
  function colours(s){return coloursForGardens(s.gardens.map(g=>g.words.map(key)));}
- function read(s){return {garden:s.garden,tutorial:s.tutorial,revision:s.revision,writeId:s.writeId,flowerColours:colours(s).at(-1)||[],milestones:milestones(s)};}
+ function read(s){return {bee:s.beeId,garden:s.garden,tutorial:s.tutorial,revision:s.revision,writeId:s.writeId,flowerColours:colours(s).at(-1)||[],milestones:milestones(s)};}
  function plan(s,round){
   const available=words.map(w=>({...w,key:key(w.word),playable:true})),learned=Object.keys(s.garden?.collection||{}).map(key);
   const path=s.settings?.path;
