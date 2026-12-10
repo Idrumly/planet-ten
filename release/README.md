@@ -6,7 +6,7 @@
 
 The assigned ten words and their clue metadata are cached locally. The service worker preloads their same-origin audio at low priority and reuses it. At most 160 recordings are retained. Browser storage is best effort; clearing site data removes the cache. This does not make the whole game offline: sign-in-by-code, test answers, rewards, and new rounds still require the service. Dictionary human pronunciation is currently a separate external URL and must be checked against the school filter.
 
-Garden saves batch for 4–6 seconds; tutorial/story checkpoints batch for 12–15 seconds; movement updates are limited to 30-second intervals. Scene transitions flush outstanding progress. Network errors retain local changes and retry with jitter and the same request ID. Do not open the same student save on two devices simultaneously.
+Garden saves batch for 20–30 seconds; tutorial/story checkpoints batch for 12–15 seconds; movement updates are limited to 60-second intervals. Scene transitions flush outstanding progress. Network errors retain local changes and retry with jitter and the same request ID. Do not open the same student save on two devices simultaneously.
 
 ## Verification
 

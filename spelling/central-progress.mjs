@@ -48,7 +48,7 @@ export async function openProgress({bee,scope,legacy,onSaved=()=>{}}){
   }
   return server;
  }
- return {initial:server,save(channel,value){const snapshot=structuredClone(value);queued={channel,value:snapshot};persist();if(!batchTimer)batchTimer=setTimeout(()=>{batchTimer=null;void flush();},4000+Math.random()*2000);},flush,whenSaved,dispose(){clearTimeout(timer);clearTimeout(batchTimer);window.removeEventListener('online',online);window.removeEventListener('pagehide',leaving);}};
+ return {initial:server,save(channel,value){const snapshot=structuredClone(value);queued={channel,value:snapshot};persist();if(!batchTimer)batchTimer=setTimeout(()=>{batchTimer=null;void flush();},20000+Math.random()*10000);},flush,whenSaved,dispose(){clearTimeout(timer);clearTimeout(batchTimer);window.removeEventListener('online',online);window.removeEventListener('pagehide',leaving);}};
 }
 
 
