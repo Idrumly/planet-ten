@@ -19,7 +19,7 @@ function gameRequest_(r){
  var sheet=book.getSheetByName('GameSaves'),wordSheet=book.getSheetByName('WordBank');
  if(!sheet||!wordSheet)throw new GameBackend.GameError('The game connection is not set up yet.',503);
  var words=gameWords_(wordSheet);
- var service=GameBackend.createGameService({words:words,uuid:function(){return Utilities.getUuid();}});
+ var service=GameBackend.createGameService({words:words,latestSettings:entry[4]?JSON.parse(entry[4]):undefined,uuid:function(){return Utilities.getUuid();}});
  var readOnly=['garden','session','landing'].indexOf(r.route)>=0||r.route==='aux'&&r.data&&r.data.action==='open';
  if(readOnly){var ids=sheet.getRange(1,1,Math.max(1,sheet.getLastRow()),1).getValues(),at=ids.findIndex(function(row){return row[0]===bee;});if(at>0){var saved=JSON.parse(sheet.getRange(at+1,4,1,16).getValues()[0].join(''));var result=service.handle(saved,r.route,r.data||{});if(r.route==='landing')result.classSeeds=gameClassSeeds_(sheet);return {ok:true,data:result};}}
  // Short contention wait: queued clients retry with jitter instead of tying up all 30 executions.

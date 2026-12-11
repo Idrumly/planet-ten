@@ -44,8 +44,9 @@ export function planLeveledGarden({words,path,needs=[],assigned=[],learned=[],co
   if(!intro?.playable)warnings.push('The introductory hive word needs approved clues and recordings.');
   else add({...intro,profile:intro.profile||suggestedLevel(intro.word).profile},'Fixed first tutorial word');
  }
- const pins=needs.filter(n=>n.includeNext&&!used.has(n.key));
- for(const n of pins){const w=ready.find(w=>w.key===n.key);if(!w)warnings.push('Include next: '+(all.get(n.key)?.word||n.key)+' needs an approved level and complete audio.');else if(selected.length>=count)warnings.push('Too many Include next words for one garden.');else add(w,'Teacher chose Include next'+(band(w)==='later'?' — above the usual range':''));}
+ // Daily-writing assignments are teacher decisions, not difficulty suggestions.
+ const personal=[...new Map(needs.filter(n=>!used.has(n.key)).map(n=>[n.key,n])).values()].sort((a,b)=>Number(!!b.includeNext)-Number(!!a.includeNext)||(b.occurrences||0)-(a.occurrences||0)||rank(seed+a.key)-rank(seed+b.key));
+ for(const n of personal){if(selected.length>=count)break;const w=all.get(n.key);if(!w?.playable)continue;add({...w,profile:w.profile||suggestedLevel(w.word).profile},n.includeNext?'Teacher chose Include next':'From daily writing · '+(n.occurrences||1)+' occurrence'+((n.occurrences||1)===1?'':'s'));}
  const pickedBand=b=>selected.filter(w=>w.band===b).length;
  for(const b of ['accessible','current','stretch']){
   let remaining=Math.max(0,targets[b]-pickedBand(b));
@@ -55,6 +56,6 @@ export function planLeveledGarden({words,path,needs=[],assigned=[],learned=[],co
  // Fill a shortage only with accessible words, never by silently increasing challenge.
  for(const w of ready.filter(w=>!used.has(w.key)&&band(w)==='accessible').sort(compare)){if(selected.length>=count)break;add(w,'Accessible replacement for an unfilled slot');}
  if(selected.length<count)warnings.push('Prepare '+(count-selected.length)+' more suitable, approved and recorded words. Harder words have not been substituted.');
- const later=needs.filter(n=>!selected.some(w=>w.key===n.key)).map(n=>({key:n.key,word:all.get(n.key)?.word||n.key,reason:learned.includes(n.key)?'Seed already owned; use review practice':!all.get(n.key)?.levelApproved?'Level needs approval':!all.get(n.key)?.playable?'Clues or recordings need preparation':'Queued for a suitable later garden'}));
+ const later=needs.filter(n=>!selected.some(w=>w.key===n.key)).map(n=>({key:n.key,word:all.get(n.key)?.word||n.key,reason:learned.includes(n.key)?'Seed already owned; use review practice':!all.get(n.key)?.playable?'Clues or recordings need preparation':'Queued for the next available garden slot'}));
  return {words:selected,keys:selected.map(w=>w.key),targets,counts:Object.fromEntries(['accessible','current','stretch','later'].map(b=>[b,pickedBand(b)])),warnings,queued:later,ready:selected.length===count&&warnings.length===0};
 }

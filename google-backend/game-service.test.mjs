@@ -13,3 +13,14 @@ test('failed answers retain all ten words, no prize and practice shows only miss
 test('question response has no spelling or clue text; first submitted answer wins',()=>{const f=fixture();collect(f);const scan=f.call('hall-entrance',{action:'scan'}),id=scan.attempt.id;const q=f.call('hall-question',{action:'current',attemptId:id});assert.deepEqual(Object.keys(q).sort(),['attemptId','audio','colour','complete','position','species','wordCount'].sort());f.call('hall-question',{action:'submit',attemptId:id,position:0,answer:'wrong'});f.call('hall-question',{action:'submit',attemptId:id,position:0,answer:f.state.attempts[0].words[0].word});assert.equal(f.state.attempts[0].words[0].correct,false);});
 test('30 mastered words open the hall but the library movie must finish before another scan',()=>{const f=fixture();for(let i=0;i<3;i++){collect(f);const result=complete(f);f.call('player-progress',{action:'next-garden',attemptId:result.attemptId});}assert.equal(f.service.milestones(f.state).completedWords,30);collect(f);assert.throws(()=>f.call('hall-entrance',{action:'scan'}),/library/);f.call('library-memory',{action:'start'});assert.throws(()=>f.call('library-memory',{action:'complete'}),/finish/);f.tick();f.call('library-memory',{action:'complete'});assert.ok(f.call('hall-entrance',{action:'scan'}).attempt);});
 test('opening checkpoint saves do not invalidate an in-progress garden save',()=>{const f=fixture();f.call('aux',{action:'save',channel:'opening',revision:0,value:{stage:'weeds',weeds:[0]}});assert.equal(f.state.revision,0);assert.equal(f.state.auxRevision,1);collect(f);assert.equal(f.state.aux.opening.stage,'weeds');});
+
+test('server assignment changes wait for the next garden and duplicates keep that garden',()=>{
+ const f=fixture();collect(f);const done=complete(f),before=structuredClone(f.state),id='assignment-update-001';let counter=0;
+ const latestSettings={assigned:['sd2:word89'],needs:[{key:'sd2:word89',occurrences:1}],path:{enabled:true,classGrade:3,currentGrade:3,preset:'grade-level',stage:'confidence',automatic:false,maxGrade:4}};
+ const service=createGameService({words:words.map(w=>({...w,profile:{maxGrade:2},levelApproved:true})),latestSettings,uuid:()=> 'new-'+(++counter)});
+ assert.deepEqual(service.handle(before,'session').garden.round,f.state.garden.round);
+ const req={route:'player-progress',data:{action:'next-garden',attemptId:done.attemptId},requestId:id,payloadHash:'same'};
+ const next=transact(service,before,req);assert(next.state.garden.round.includes('word89'));assert.deepEqual(before.settings,f.state.settings);assert.equal(before.garden.roundNumber,1);
+ assert.equal(transact(service,next.state,req).changed,false);
+ assert.deepEqual(service.handle(next.state,'player-progress',req.data).garden.round,next.state.garden.round);
+});

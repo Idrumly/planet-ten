@@ -12,7 +12,7 @@ const fail=(message,status=409)=>{throw new GameError(message,status);};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const key=w=>'sd2:'+w.toLowerCase();
 const normalize=s=>String(s).normalize('NFKC').trim().toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
-export function createGameService({words,now=Date.now,uuid,random=Math.random}){
+export function createGameService({words,now=Date.now,uuid,random=Math.random,latestSettings}){
  const bank=new Map(words.map(w=>[w.word,w])),keys=words.map(w=>key(w.word));
  function milestones(s){const n=new Set(s.attempts.filter(a=>a.status==='perfect').flatMap(a=>a.words.map(w=>w.word))).size;return {completedWords:n,hallUnlocked:n>=30,storeUnlocked:n>=50,challengeUnlocked:n>=80};}
  function colours(s){return coloursForGardens(s.gardens.map(g=>g.words.map(key)));}
@@ -59,7 +59,10 @@ export function createGameService({words,now=Date.now,uuid,random=Math.random}){
    if(d.action==='flower-journal')return journal(s);
    if(d.action==='next-garden'){
     const a=attempt(s,d.attemptId),g=s.gardens.find(g=>g.id===a.gardenId);if(a.status!=='perfect')fail('Finish a perfect test before returning for new words.');
-    if(s.garden.roundNumber>g.level)return read(s);const round=plan(s,g.level+1);
+    if(s.garden.roundNumber>g.level)return read(s);
+    // Only server-supplied settings can change the next garden. Existing rounds stay fixed.
+    if(latestSettings)s.settings={...s.settings,...clone(latestSettings)};
+    const round=plan(s,g.level+1);
     s.garden={...s.garden,round,roundNumber:g.level+1,exploration:undefined};s.gardens.push({id:uuid(),level:g.level+1,words:round,rules:{...tutorialRules}});changed(s);return read(s);
    }
    if(d.action!=='save'||!['garden','tutorial'].includes(d.channel)||!d.value||typeof d.value!=='object')fail('Invalid progress save.',400);
